@@ -103,6 +103,28 @@ public class TicketBooth {
         return doBuyPassport(handedMoney, TicketType.TWO_DAY);
     }
 
+    /**
+     * Buy four-day passport, method for park guest.
+     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
+     * @return The result of purchase, which has the two-day passport and the change. (NotNull)
+     * @throws TicketSoldOutException When ticket in booth is sold out.
+     * @throws TicketShortMoneyException When the specified money is short for purchase.
+     */
+    public TicketBuyResult buyFourDayPassport(Integer handedMoney) {
+        return doBuyPassport(handedMoney, TicketType.FOUR_DAY);
+    }
+
+    /**
+     * Buy night-only two-day passport, method for park guest.
+     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
+     * @return The result of purchase, which has the two-day passport and the change. (NotNull)
+     * @throws TicketSoldOutException When ticket in booth is sold out.
+     * @throws TicketShortMoneyException When the specified money is short for purchase.
+     */
+    public TicketBuyResult buyNightOnlyTwoDayPassport(Integer handedMoney) {
+        return doBuyPassport(handedMoney, TicketType.NIGHT_ONLY_TWO_DAY);
+    }
+
     private TicketBuyResult doBuyPassport(Integer handedMoney, TicketType ticketType) {
         int price = ticketType.getPrice();
         if (quantity <= 0) {

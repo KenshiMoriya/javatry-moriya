@@ -15,12 +15,14 @@
  */
 package org.docksidestage.javatry.basic;
 
+import org.apache.tomcat.jni.Local;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketShortMoneyException;
 import org.docksidestage.bizfw.basic.buyticket.Ticket;
 import org.docksidestage.bizfw.basic.buyticket.TicketBuyResult;
 import org.docksidestage.bizfw.basic.buyticket.TicketType;
 import org.docksidestage.unit.PlainTestCase;
+import java.time.LocalTime;
 
 /**
  * The test of class. <br>
@@ -280,6 +282,8 @@ public class Step05ClassTest extends PlainTestCase {
         }
     }
 
+    // チケット種別を示すenumを作り、Ticketに持たせる
+
     // ===================================================================================
     //                                                                           Good Luck
     //                                                                           =========
@@ -289,7 +293,18 @@ public class Step05ClassTest extends PlainTestCase {
      */
     public void test_class_moreFix_wonder_four() {
         // your confirmation code here
+        TicketBooth booth = new TicketBooth();
+        TicketBuyResult buyResult = booth.buyFourDayPassport(22400);
+        Ticket fourDayPassport = buyResult.getTicket();
+        log(fourDayPassport.getDisplayPrice(), buyResult.getChange()); // 22400, 0
+        for (int i = 0; i < 4; i++) {
+            fourDayPassport.doInPark();
+        }
+        log(fourDayPassport.isAlreadyIn()); // true
     }
+
+    // enum に four-day の種別を追加する
+    // 価格と日数はすでに前問でenumに寄せている
 
     /**
      * Fix it to be able to buy night-only two-day passport (price is 7400), which can be used at only night. <br>
@@ -297,6 +312,16 @@ public class Step05ClassTest extends PlainTestCase {
      */
     public void test_class_moreFix_wonder_night() {
         // your confirmation code here
+        TicketBooth booth = new TicketBooth();
+        Ticket nightPassport = booth.buyNightOnlyTwoDayPassport(7400).getTicket();
+        try {
+            nightPassport.doInPark(LocalTime.of(12, 0)); // daytime, so cannot enter
+            fail("always exception but none");
+        } catch (IllegalStateException continued) {
+            log("Failed to in park: " + continued.getMessage());
+        }
+        nightPassport.doInPark(LocalTime.of(18, 0)); // night, so can enter
+        log(nightPassport.getRemainingDays()); // 1
     }
 
     // ===================================================================================

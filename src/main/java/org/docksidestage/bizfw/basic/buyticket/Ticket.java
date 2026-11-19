@@ -15,6 +15,8 @@
  */
 package org.docksidestage.bizfw.basic.buyticket;
 
+import java.time.LocalTime;
+
 /**
  * @author jflute
  */
@@ -27,6 +29,7 @@ public class Ticket {
     private final TicketType ticketType;
     private final int displayPrice; // written on ticket, park guest can watch this
     private int remainingDays; // 0 means this ticket is unavailable
+    private static final LocalTime NIGHT_START_TIME = LocalTime.of(18, 0); // night is from 18:00
 
     // ===================================================================================
     //                                                                         Constructor
@@ -41,8 +44,14 @@ public class Ticket {
     //                                                                             In Park
     //                                                                             =======
     public void doInPark() {
+        doInPark(LocalTime.now());
+    }
+    public void doInPark(LocalTime inParkTime) {
         if (remainingDays <= 0) {
             throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
+        }
+        if (ticketType.isNightOnly() && inParkTime.isBefore(NIGHT_START_TIME)) {
+            throw new IllegalStateException("This ticket can be used only at night: ticketType" + ticketType + "inParkTime=" + inParkTime);
         }
         --remainingDays;
     }
@@ -77,7 +86,7 @@ public class Ticket {
         //
         // $test_class_moreFix_usePluralDays()の方では使い切りのニュアンスで自分で実装してる
         // それも素晴らしい体験の一つ。失敗の思い出をたくさん作るのが大事。
-        // TODO moriya 内容も互換性キープ by jflute (2026/11/06)
-        return remainingDays < ticketType.getDays();
+        // TODO done moriya 内容も互換性キープ by jflute (2026/11/06)
+        return remainingDays <= 0;
     }
 }

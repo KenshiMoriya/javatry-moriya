@@ -2,17 +2,22 @@ package org.docksidestage.bizfw.basic.buyticket;
 
 /**
  * The type of ticket sold at the booth, which determines the price and the days to enter park.
+ * @author KenshiMoriya
  */
 public enum TicketType {
     ONE_DAY(7400, 1),
-    TWO_DAY(13200, 2);
+    TWO_DAY(13200, 2),
+    FOUR_DAY(22400, 4),
+    NIGHT_ONLY_TWO_DAY(7400, 2 ,true);
 
     private final int price;
     private final int days;
+    private final boolean nightOnly;
 
-    TicketType(int price, int days) {
+    TicketType(int price, int days, boolean nightOnly) {
         this.price = price;
         this.days = days;
+        this.nightOnly = nightOnly;
     }
 
     /**
@@ -29,5 +34,13 @@ public enum TicketType {
      */
     public int getDays() {
         return days;
+    }
+
+    /**
+     * Determine whether the ticket is night-only.
+     * @return The determination, true means the ticket is night-only.
+     */
+    public boolean isNightOnly() {
+        return nightOnly;
     }
 }
