@@ -106,7 +106,7 @@ public class TicketBooth {
     /**
      * Buy four-day passport, method for park guest.
      * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
-     * @return The result of purchase, which has the two-day passport and the change. (NotNull)
+     * @return The result of purchase, which has the four-day passport and the change. (NotNull)
      * @throws TicketSoldOutException When ticket in booth is sold out.
      * @throws TicketShortMoneyException When the specified money is short for purchase.
      */

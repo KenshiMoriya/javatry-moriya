@@ -15,7 +15,6 @@
  */
 package org.docksidestage.javatry.basic;
 
-import org.apache.tomcat.jni.Local;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketShortMoneyException;
 import org.docksidestage.bizfw.basic.buyticket.Ticket;
