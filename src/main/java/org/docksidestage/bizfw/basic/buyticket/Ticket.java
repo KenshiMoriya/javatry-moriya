@@ -43,6 +43,18 @@ public class Ticket {
     // ===================================================================================
     //                                                                             In Park
     //                                                                             =======
+    // #1on1: 二つのdoInPark() (2026/11/27)
+    // $allDayが引数なし、nightOnlyが引数あり
+    // nightOnlyの呼び出し側も、doInPark(LocalTime.now()) として呼び出す想定。
+    // なので、厳密にはnightOnlyが引数なしを呼び出しても成り立つ。
+    // 逆に、allDayが引数ありをnow()指定で呼び出しても成り立つ。
+    // 放っておくと呼び出しがバラバラになりがち。そして、追加処理とかで事故りやすい。
+    // (二つのメソッドの使い分けが曖昧に見えるので、コメントなどでわかりやすいように...)
+    // $今見ると allDay/nightOnly の分けよりも、引数ありはUnitTest用という方がいいかも。
+    // TODO moriya それを示すような何かしらの表現が欲しい by jflute (2026/11/27)
+    // TODO moriya 修行++: mainからも呼べちゃうUnitTest用メソッドは作りたくない by jflute (2026/11/27)
+    // でも、UnitTestで時間指定で安定した結果になる動作確認をしたい。
+    // (本来は理想的には、UnitTestで引数なしdoInPark()を呼びたい)
     public void doInPark() {
         doInPark(LocalTime.now());
     }
@@ -51,6 +63,7 @@ public class Ticket {
             throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
         }
         if (ticketType.isNightOnly() && inParkTime.isBefore(NIGHT_START_TIME)) {
+            // TODO moriya 例外メッセージの中の空白や "=" 忘れを修正しましょう by jflute (2026/11/27)
             throw new IllegalStateException("This ticket can be used only at night: ticketType" + ticketType + "inParkTime=" + inParkTime);
         }
         --remainingDays;
@@ -86,7 +99,7 @@ public class Ticket {
         //
         // $test_class_moreFix_usePluralDays()の方では使い切りのニュアンスで自分で実装してる
         // それも素晴らしい体験の一つ。失敗の思い出をたくさん作るのが大事。
-        // TODO done moriya 内容も互換性キープ by jflute (2026/11/06)
+        // done moriya 内容も互換性キープ by jflute (2026/11/06)
         return remainingDays <= 0;
     }
 }

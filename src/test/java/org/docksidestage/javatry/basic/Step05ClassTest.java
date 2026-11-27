@@ -280,7 +280,7 @@ public class Step05ClassTest extends PlainTestCase {
             log("other");
         }
     }
-
+    
     // チケット種別を示すenumを作り、Ticketに持たせる
 
     // ===================================================================================
@@ -323,6 +323,7 @@ public class Step05ClassTest extends PlainTestCase {
         log(nightPassport.getRemainingDays()); // 1
     }
 
+    // TODO jflute 次回、とぅどぅのあとこのへんから (2026/11/27)
     // ===================================================================================
     //                                                                         Bonus Stage
     //                                                                         ===========

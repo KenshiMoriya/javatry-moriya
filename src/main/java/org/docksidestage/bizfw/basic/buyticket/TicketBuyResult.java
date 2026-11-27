@@ -2,7 +2,7 @@ package org.docksidestage.bizfw.basic.buyticket;
 
 // done moriya クラスのJavaDocを入れておいてください by jflute (2026/10/23)
 
-// TODO done moriya @authorも入れておいてください by jflute (2026/11/06)
+// done moriya @authorも入れておいてください by jflute (2026/11/06)
 /**
  * The result of buying ticket at the booth, which has the bought ticket and the change.
  * @author KenshiMoriya
@@ -24,7 +24,7 @@ public class TicketBuyResult {
 
     // #1on1: getterのjavadocの冗長じれんまについて (2026/11/06)
     // jfluteだと、概要説明を省略したりする。
-    // TODO done moriya 冗長の解決、抽象度を変えて工夫してもいいし、概要説明を削除でもいいし by jflute (2026/11/06)
+    // done moriya 冗長の解決、抽象度を変えて工夫してもいいし、概要説明を削除でもいいし by jflute (2026/11/06)
     /**
      * @return The bought ticket, which has not been used at the time of buying. (NotNull)
      */
