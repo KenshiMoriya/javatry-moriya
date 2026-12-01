@@ -16,6 +16,7 @@
 package org.docksidestage.bizfw.basic.buyticket;
 
 import java.time.LocalTime;
+import java.util.function.Supplier;
 
 /**
  * @author jflute
@@ -23,19 +24,25 @@ import java.time.LocalTime;
 public class Ticket {
 
     // ===================================================================================
+    //                                                                          Definition
+    //                                                                          ==========
+    private static final LocalTime NIGHT_START_TIME = LocalTime.of(18, 0); // night is from 18:00
+
+    // ===================================================================================
     //                                                                           Attribute
     //                                                                           =========
     // #1on1: いいね、remainingDays, とても直感的でわかりやすい (2026/11/06)
     private final TicketType ticketType;
+    private final Supplier<LocalTime> currentTimeProvider; // source of current time (NotNull)
     private final int displayPrice; // written on ticket, park guest can watch this
     private int remainingDays; // 0 means this ticket is unavailable
-    private static final LocalTime NIGHT_START_TIME = LocalTime.of(18, 0); // night is from 18:00
 
     // ===================================================================================
     //                                                                         Constructor
     //                                                                         ===========
-    public Ticket(TicketType ticketType) {
+    public Ticket(TicketType ticketType, Supplier<LocalTime> currentTimeProvider) {
         this.ticketType = ticketType;
+        this.currentTimeProvider = currentTimeProvider;
         this.displayPrice = ticketType.getPrice();
         this.remainingDays = ticketType.getDays();
     }
@@ -51,22 +58,24 @@ public class Ticket {
     // 放っておくと呼び出しがバラバラになりがち。そして、追加処理とかで事故りやすい。
     // (二つのメソッドの使い分けが曖昧に見えるので、コメントなどでわかりやすいように...)
     // $今見ると allDay/nightOnly の分けよりも、引数ありはUnitTest用という方がいいかも。
-    // TODO moriya それを示すような何かしらの表現が欲しい by jflute (2026/11/27)
-    // TODO moriya 修行++: mainからも呼べちゃうUnitTest用メソッドは作りたくない by jflute (2026/11/27)
+    // TODO done moriya それを示すような何かしらの表現が欲しい by jflute (2026/11/27)
+    // TODO done moriya 修行++: mainからも呼べちゃうUnitTest用メソッドは作りたくない by jflute (2026/11/27)
     // でも、UnitTestで時間指定で安定した結果になる動作確認をしたい。
     // (本来は理想的には、UnitTestで引数なしdoInPark()を呼びたい)
     public void doInPark() {
-        doInPark(LocalTime.now());
-    }
-    public void doInPark(LocalTime inParkTime) {
-        if (remainingDays <= 0) {
-            throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
+        if (isUsedUp()) {
+            throw new IllegalStateException("No remaining days on this ticket: ticketType=" + ticketType + ", displayedPrice=" + displayPrice);
         }
-        if (ticketType.isNightOnly() && inParkTime.isBefore(NIGHT_START_TIME)) {
-            // TODO moriya 例外メッセージの中の空白や "=" 忘れを修正しましょう by jflute (2026/11/27)
-            throw new IllegalStateException("This ticket can be used only at night: ticketType" + ticketType + "inParkTime=" + inParkTime);
+        LocalTime inParkTime = currentTimeProvider.get();
+        if (ticketType.isNightOnly() && isBeforeNight(inParkTime)) {
+            // TODO done moriya 例外メッセージの中の空白や "=" 忘れを修正しましょう by jflute (2026/11/27)
+            throw new IllegalStateException("This ticket can be used only at night: ticketType=" + ticketType + ", inParkTime=" + inParkTime);
         }
         --remainingDays;
+    }
+
+    private boolean isBeforeNight(LocalTime time) {
+        return time.isBefore(NIGHT_START_TIME);
     }
 
     // ===================================================================================
@@ -84,9 +93,22 @@ public class Ticket {
         return remainingDays;
     }
 
+    /**
+     * Determine whether this ticket is used up.
+     * @return The determination, true means this ticket has no remaining days.
+     */
+    public boolean isUsedUp() {
+        return remainingDays <= 0;
+    }
+
     // #1on1: いいね、互換性のために残している良い。 (2026/11/06)
     // 実際の現場だと、修正仕切っちゃうか、互換性のために残すか、選択肢はあるけど。
     // deprecated運用の紹介。
+    /**
+     * @return The determination, true means this ticket is used up.
+     * @deprecated Use isUsedUp() instead, because this name is ambiguous for plural-day tickets.
+     */
+    @Deprecated
     public boolean isAlreadyIn() {
         // #1on1: 実装見ると、1日でも入るとtrueになる仕様 (2026/11/06)
         // それで良かった？
@@ -100,6 +122,6 @@ public class Ticket {
         // $test_class_moreFix_usePluralDays()の方では使い切りのニュアンスで自分で実装してる
         // それも素晴らしい体験の一つ。失敗の思い出をたくさん作るのが大事。
         // done moriya 内容も互換性キープ by jflute (2026/11/06)
-        return remainingDays <= 0;
+        return isUsedUp();
     }
 }

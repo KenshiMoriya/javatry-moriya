@@ -33,7 +33,7 @@ public enum TicketType {
     ONE_DAY(7400, 1, false),
     TWO_DAY(13200, 2, false),
     FOUR_DAY(22400, 4, false),
-    NIGHT_ONLY_TWO_DAY(7400, 2 ,true);
+    NIGHT_ONLY_TWO_DAY(7400, 2, true);
 
     private final int price;
     private final int days;
@@ -47,7 +47,7 @@ public enum TicketType {
 
     /**
      * Get the price of this ticket type, which is added to sales proceeds and written on ticket.
-     * @return The price of ticket. (Not Minus)
+     * @return The price of ticket. (NotMinus)
      */
     public int getPrice() {
         return price;

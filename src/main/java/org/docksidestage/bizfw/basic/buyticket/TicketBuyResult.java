@@ -39,7 +39,7 @@ public class TicketBuyResult {
     // #1on1: いいね、こっちは抽象度を変えた表現になっていてどちらも価値のあるコメントになってる (2026/11/06)
     /**
      * Get the change returned to park guest.
-     * @return The amount of change, zero if handed money is just the price. (Not Minus)
+     * @return The amount of change, zero if handed money is just the price. (NotMinus)
      */
     public int getChange() {
         return change;

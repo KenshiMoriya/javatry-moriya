@@ -15,6 +15,8 @@
  */
 package org.docksidestage.bizfw.basic.buyticket;
 
+import java.time.LocalTime;
+import java.util.function.Supplier;
 
 // done moriya ↑unusedなimport文を削除 by jflute (2026/10/23)
 // #1on1: IDEのあれこれ設定 (2026/10/23)
@@ -56,11 +58,24 @@ public class TicketBooth {
     //                                                                           =========
     private int quantity = MAX_QUANTITY;
     private Integer salesProceeds; // null allowed: until first purchase
+    private final Supplier<LocalTime> currentTimeProvider; // source of current time (NotNull)
 
     // ===================================================================================
     //                                                                         Constructor
     //                                                                         ===========
+    /**
+     * Create the booth using the real current time.
+     */
     public TicketBooth() {
+        this(LocalTime::now);
+    }
+
+    /**
+     * Create the booth using the specified current time, basically for unit test.
+     * @param currentTimeProvider The provider of current time. (NotNull)
+     */
+    public TicketBooth(Supplier<LocalTime> currentTimeProvider) {
+        this.currentTimeProvider = currentTimeProvider;
     }
 
     // ===================================================================================
@@ -127,26 +142,44 @@ public class TicketBooth {
 
     private TicketBuyResult doBuyPassport(Integer handedMoney, TicketType ticketType) {
         int price = ticketType.getPrice();
+        assertTicketInStock();
+        assertEnoughMoney(handedMoney, price);
+        reduceQuantity();
+        addSalesProceeds(price);
+        Ticket ticket = new Ticket(ticketType, currentTimeProvider);
+        // done moriya doBuyの範疇の中でどこかに "お釣り" であることを表現して欲しい by jflute (2026/10/23)
+        // 変数名で表現、メソッド名で表現、コメントで表現、どの方法でも良いので。
+        int change = calculateChange(handedMoney, price);
+        return new TicketBuyResult(ticket, change);
+    }
+
+    private void assertTicketInStock() {
         if (quantity <= 0) {
             throw new TicketSoldOutException("Sold out");
         }
-        // done moriya 引数でpriceを受け取って抽象化してるのに、ONE_DAY残っちゃってる by jflute (2026/10/09)
-        // #1on1: 再利用しようする過程の中のコピペの修正ミス (2026/10/09)
-        // めんどうでも一括置換/検索確認のススメ。というかめんどうじゃないような環境づくりをしておく。
-        // (jkcode.txt, jkerror.txt のよもやま話)
-        // よもやま: 指のお話、手間が掛からないからこそやろうと思うことがある。
+    }
+
+    // done moriya 引数でpriceを受け取って抽象化してるのに、ONE_DAY残っちゃってる by jflute (2026/10/09)
+    // #1on1: 再利用しようする過程の中のコピペの修正ミス (2026/10/09)
+    // めんどうでも一括置換/検索確認のススメ。というかめんどうじゃないような環境づくりをしておく。
+    // (jkcode.txt, jkerror.txt のよもやま話)
+    // よもやま: 指のお話、手間が掛からないからこそやろうと思うことがある。
+    private void assertEnoughMoney(int handedMoney, int price) {
         if (handedMoney < price) {
             throw new TicketShortMoneyException("Short money: " + handedMoney);
         }
+    }
+
+    private void reduceQuantity() {
         --quantity;
+    }
+
+    private void addSalesProceeds(int price) {
         if (salesProceeds != null) { // second or more purchase
             salesProceeds = salesProceeds + price;
         } else { // first purchase
             salesProceeds = price;
         }
-        // done moriya doBuyの範疇の中でどこかに "お釣り" であることを表現して欲しい by jflute (2026/10/23)
-        // 変数名で表現、メソッド名で表現、コメントで表現、どの方法でも良いので。
-        return new TicketBuyResult(new Ticket(ticketType), calculateChange(handedMoney, price));
     }
 
     private int calculateChange(int handedMoney, int price) {
