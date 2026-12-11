@@ -18,6 +18,7 @@ package org.docksidestage.bizfw.basic.buyticket;
 import java.time.LocalTime;
 import java.util.function.Supplier;
 
+// TODO moriya authorの追加を。せっかくのご自身の作品なので (他のクラス見直しを) by jflute (2026/12/11)
 /**
  * @author jflute
  */
@@ -26,6 +27,10 @@ public class Ticket {
     // ===================================================================================
     //                                                                          Definition
     //                                                                          ==========
+    // TODO moriya コメントで具体的な値を書いてしまうと置き去りにされやすい by jflute (2026/12/11)
+    // 書くにしても、night is until e.g. of(18, 0) → 18:00 みたいに e.g. を使ってof(18)の説明をする感じなら。
+    // TODO moriya 修行++: 他のNightのチケットが増えたとして、そっちは「17時から」としたとして... by jflute (2026/12/11)
+    // チケット種別追加時に、Ticketクラス(つまりロジック側)はいじらずに追加を済ませたい。
     private static final LocalTime NIGHT_START_TIME = LocalTime.of(18, 0); // night is from 18:00
 
     // ===================================================================================
@@ -58,8 +63,8 @@ public class Ticket {
     // 放っておくと呼び出しがバラバラになりがち。そして、追加処理とかで事故りやすい。
     // (二つのメソッドの使い分けが曖昧に見えるので、コメントなどでわかりやすいように...)
     // $今見ると allDay/nightOnly の分けよりも、引数ありはUnitTest用という方がいいかも。
-    // TODO done moriya それを示すような何かしらの表現が欲しい by jflute (2026/11/27)
-    // TODO done moriya 修行++: mainからも呼べちゃうUnitTest用メソッドは作りたくない by jflute (2026/11/27)
+    // done moriya それを示すような何かしらの表現が欲しい by jflute (2026/11/27)
+    // done moriya 修行++: mainからも呼べちゃうUnitTest用メソッドは作りたくない by jflute (2026/11/27)
     // でも、UnitTestで時間指定で安定した結果になる動作確認をしたい。
     // (本来は理想的には、UnitTestで引数なしdoInPark()を呼びたい)
     public void doInPark() {
@@ -68,7 +73,7 @@ public class Ticket {
         }
         LocalTime inParkTime = currentTimeProvider.get();
         if (ticketType.isNightOnly() && isBeforeNight(inParkTime)) {
-            // TODO done moriya 例外メッセージの中の空白や "=" 忘れを修正しましょう by jflute (2026/11/27)
+            // done moriya 例外メッセージの中の空白や "=" 忘れを修正しましょう by jflute (2026/11/27)
             throw new IllegalStateException("This ticket can be used only at night: ticketType=" + ticketType + ", inParkTime=" + inParkTime);
         }
         --remainingDays;

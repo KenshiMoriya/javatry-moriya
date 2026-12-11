@@ -15,13 +15,14 @@
  */
 package org.docksidestage.javatry.basic;
 
+import java.time.LocalTime;
+
+import org.docksidestage.bizfw.basic.buyticket.Ticket;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketShortMoneyException;
-import org.docksidestage.bizfw.basic.buyticket.Ticket;
 import org.docksidestage.bizfw.basic.buyticket.TicketBuyResult;
 import org.docksidestage.bizfw.basic.buyticket.TicketType;
 import org.docksidestage.unit.PlainTestCase;
-import java.time.LocalTime;
 
 /**
  * The test of class. <br>
@@ -313,6 +314,13 @@ public class Step05ClassTest extends PlainTestCase {
         // your confirmation code here
         LocalTime[] currentTime = { LocalTime.of(12, 0) }; // daytime
         TicketBooth booth = new TicketBooth(() -> currentTime[0]);
+        // #1on1: 無名インナークラス方式でproviderをオーバーライドするやり方 (2026/12/11)
+        //TicketBooth booth = new TicketBooth() {
+        //    @Override
+        //    protected Supplier<LocalTime> createCurrentTimeProvider() {
+        //        return () -> currentTime[0];
+        //    }
+        //};
         Ticket nightPassport = booth.buyNightOnlyTwoDayPassport(7400).getTicket();
         try {
             nightPassport.doInPark(); // daytime, so cannot enter
@@ -325,7 +333,7 @@ public class Step05ClassTest extends PlainTestCase {
         log(nightPassport.getRemainingDays()); // 1
     }
 
-    // TODO jflute 次回、とぅどぅのあとこのへんから (2026/11/27)
+    // done jflute 次回、とぅどぅのあとこのへんから (2026/11/27)
     // ===================================================================================
     //                                                                         Bonus Stage
     //                                                                         ===========
@@ -362,6 +370,7 @@ public class Step05ClassTest extends PlainTestCase {
         // your confirmation code here
     }
 
+    // TODO jflute 次回がんばってもらうところ (2026/12/11)
     // ===================================================================================
     //                                                                         Devil Stage
     //                                                                         ===========

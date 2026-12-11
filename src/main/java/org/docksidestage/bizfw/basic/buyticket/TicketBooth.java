@@ -18,6 +18,9 @@ package org.docksidestage.bizfw.basic.buyticket;
 import java.time.LocalTime;
 import java.util.function.Supplier;
 
+// TODO moriya [読み物課題] プログラマーに求められるデザイン脳 by jflute (2026/12/11)
+// https://jflute.hatenadiary.jp/entry/20170623/desigraming
+
 // done moriya ↑unusedなimport文を削除 by jflute (2026/10/23)
 // #1on1: IDEのあれこれ設定 (2026/10/23)
 // 設定によっては、もうimport文の整理整頓をcommand+Sに仕掛けることもできる。
@@ -56,6 +59,7 @@ public class TicketBooth {
     // ===================================================================================
     //                                                                           Attribute
     //                                                                           =========
+    // TODO moriya finalのSupplierを上に、Ticketでもそうなってるし by jflute (2026/12/11)
     private int quantity = MAX_QUANTITY;
     private Integer salesProceeds; // null allowed: until first purchase
     private final Supplier<LocalTime> currentTimeProvider; // source of current time (NotNull)
@@ -77,6 +81,18 @@ public class TicketBooth {
     public TicketBooth(Supplier<LocalTime> currentTimeProvider) {
         this.currentTimeProvider = currentTimeProvider;
     }
+    
+    // #1on1: コンストラクターの呼び分け方式と何が違うのか？ (2026/12/11)
+    // テスト用の入り口を少し隠してる。隠してる感の演出を少し入れている。
+    // 50歩100歩ではあるけど、開発の性善説の中では隠してる感の程度が重要。
+    // (ついついを防ぎたい)
+    //public TicketBooth() {
+    //    currentTimeProvider = createCurrentTimeProvider();
+    //}
+    //
+    //protected Supplier<LocalTime> createCurrentTimeProvider() {
+    //    return LocalTime::now;
+    //}
 
     // ===================================================================================
     //                                                                          Buy Ticket
@@ -140,7 +156,13 @@ public class TicketBooth {
         return doBuyPassport(handedMoney, TicketType.NIGHT_ONLY_TWO_DAY);
     }
 
+    // #1on1: 思考トレーニング、このdoBuy(private)が大きくなったり重要度が高くなったり... (2026/12/11)
+    // 別のクラスが再利用したくなったり...などなどなとき、クラスに昇格することも。
+    // privateメソッドは踊り場みたいなもので、状況によってはもっと目立たせるようにする。
     private TicketBuyResult doBuyPassport(Integer handedMoney, TicketType ticketType) {
+        // #1on1: すごくいいね、流れが文章のように読めるようになった (2026/12/11)
+        // 流れと詳細を分離しているので、そういう風な読み方ができるのでありがたい。
+        // (LastaFluteのコードも読んでみて、こういうよくやってます話)
         int price = ticketType.getPrice();
         assertTicketInStock();
         assertEnoughMoney(handedMoney, price);
