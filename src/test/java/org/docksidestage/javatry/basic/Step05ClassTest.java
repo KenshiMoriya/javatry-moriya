@@ -311,15 +311,17 @@ public class Step05ClassTest extends PlainTestCase {
      */
     public void test_class_moreFix_wonder_night() {
         // your confirmation code here
-        TicketBooth booth = new TicketBooth();
+        LocalTime[] currentTime = { LocalTime.of(12, 0) }; // daytime
+        TicketBooth booth = new TicketBooth(() -> currentTime[0]);
         Ticket nightPassport = booth.buyNightOnlyTwoDayPassport(7400).getTicket();
         try {
-            nightPassport.doInPark(LocalTime.of(12, 0)); // daytime, so cannot enter
+            nightPassport.doInPark(); // daytime, so cannot enter
             fail("always exception but none");
         } catch (IllegalStateException continued) {
             log("Failed to in park: " + continued.getMessage());
         }
-        nightPassport.doInPark(LocalTime.of(18, 0)); // night, so can enter
+        currentTime[0] = LocalTime.of(18, 0); // night
+        nightPassport.doInPark(); // night, so can enter
         log(nightPassport.getRemainingDays()); // 1
     }
 
@@ -334,6 +336,20 @@ public class Step05ClassTest extends PlainTestCase {
     public void test_class_moreFix_yourRefactoring() {
         // your confirmation code here
     }
+
+    // TicketBooth.java
+    // - doByPassport()を手順ごとのprivateメソッドに分割
+    // - チケット生成とおつり計算を変数に分割
+
+    // Ticket.java
+    // - 使い切り判定の isUsedUp() を追加 (isAlreadyIn() は deprecated)
+    // - 使い切り時の例外メッセージを変更し、ticketTypeも出力
+    // - 夜より前かの判定を isBeforeNight() に切りだし
+    // - 定数 NIGHT_START_TIME を Definition 欄に分けた
+
+    // その他
+    // TicketTypeの引数の空白を削除
+    // Javadoc の (Not Minus) を (NotMinus) に統一
 
     /**
      * Write intelligent JavaDoc comments seriously on the public classes/constructors/methods of the Ticket class. <br>
