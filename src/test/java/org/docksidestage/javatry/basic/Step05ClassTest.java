@@ -47,7 +47,7 @@ public class Step05ClassTest extends PlainTestCase {
     public void test_class_howToUse_basic() {
         TicketBooth booth = new TicketBooth();
         booth.buyOneDayPassport(7400);
-        int sea = booth.getQuantity();
+        int sea = booth.getQuantity(TicketType.ONE_DAY);
         log(sea); // your answer? => 9(o)
     }
 
@@ -110,7 +110,7 @@ public class Step05ClassTest extends PlainTestCase {
         } catch (TicketShortMoneyException continued) {
             log("Failed to buy one-day passport: money=" + handedMoney, continued);
         }
-        return booth.getQuantity();
+        return booth.getQuantity(TicketType.ONE_DAY);
     }
 
     // ===================================================================================
@@ -176,7 +176,7 @@ public class Step05ClassTest extends PlainTestCase {
         int change = booth.buyTwoDayPassport(money).getChange();
         Integer sea = booth.getSalesProceeds() + change;
         log(sea); // should be same as money
-        log(booth.getQuantity()); // and show two-day passport quantity here
+        log(booth.getQuantity(TicketType.TWO_DAY)); // and show two-day passport quantity here
     }
 
     // src/main/java/bizfw/basic/buyticket/TicketBooth.java に対する変更
@@ -189,7 +189,7 @@ public class Step05ClassTest extends PlainTestCase {
     public void test_class_letsFix_refactor_recycle() {
         TicketBooth booth = new TicketBooth();
         booth.buyOneDayPassport(10000);
-        log(booth.getQuantity(), booth.getSalesProceeds()); // should be same as before-fix
+        log(booth.getQuantity(TicketType.ONE_DAY), booth.getSalesProceeds()); // should be same as before-fix
     }
 
     // src/main/java/bizfw/basic/buyticket/TicketBooth.java に対する変更

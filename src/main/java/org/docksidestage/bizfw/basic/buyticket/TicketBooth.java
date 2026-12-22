@@ -17,8 +17,10 @@ package org.docksidestage.bizfw.basic.buyticket;
 
 import java.time.LocalTime;
 import java.util.function.Supplier;
+import java.util.EnumMap;
+import java.util.Map;
 
-// TODO moriya [読み物課題] プログラマーに求められるデザイン脳 by jflute (2026/12/11)
+// TODO done moriya [読み物課題] プログラマーに求められるデザイン脳 by jflute (2026/12/11)
 // https://jflute.hatenadiary.jp/entry/20170623/desigraming
 
 // done moriya ↑unusedなimport文を削除 by jflute (2026/10/23)
@@ -48,21 +50,17 @@ import java.util.function.Supplier;
 // (他の言語も近いところはあると思われる)
 /**
  * @author jflute
+ * @author KenshiMoriya
  */
 public class TicketBooth {
 
     // ===================================================================================
-    //                                                                          Definition
-    //                                                                          ==========
-    private static final int MAX_QUANTITY = 10;
-
-    // ===================================================================================
     //                                                                           Attribute
     //                                                                           =========
-    // TODO moriya finalのSupplierを上に、Ticketでもそうなってるし by jflute (2026/12/11)
-    private int quantity = MAX_QUANTITY;
-    private Integer salesProceeds; // null allowed: until first purchase
+    // TODO done moriya finalのSupplierを上に、Ticketでもそうなってるし by jflute (2026/12/11)
     private final Supplier<LocalTime> currentTimeProvider; // source of current time (NotNull)
+    private final Map<TicketType, Integer> quantityMap = new EnumMap<>(TicketType.class); // remaining quantity per ticket type (NotNull)
+    private Integer salesProceeds; // null allowed: until first purchase
 
     // ===================================================================================
     //                                                                         Constructor
@@ -80,6 +78,9 @@ public class TicketBooth {
      */
     public TicketBooth(Supplier<LocalTime> currentTimeProvider) {
         this.currentTimeProvider = currentTimeProvider;
+        for (TicketType ticketType : TicketType.values()) {
+            quantityMap.put(ticketType, ticketType.getInitialQuantity());
+        }
     }
     
     // #1on1: コンストラクターの呼び分け方式と何が違うのか？ (2026/12/11)
@@ -164,9 +165,9 @@ public class TicketBooth {
         // 流れと詳細を分離しているので、そういう風な読み方ができるのでありがたい。
         // (LastaFluteのコードも読んでみて、こういうよくやってます話)
         int price = ticketType.getPrice();
-        assertTicketInStock();
+        assertTicketInStock(ticketType);
         assertEnoughMoney(handedMoney, price);
-        reduceQuantity();
+        reduceQuantity(ticketType);
         addSalesProceeds(price);
         Ticket ticket = new Ticket(ticketType, currentTimeProvider);
         // done moriya doBuyの範疇の中でどこかに "お釣り" であることを表現して欲しい by jflute (2026/10/23)
@@ -175,9 +176,9 @@ public class TicketBooth {
         return new TicketBuyResult(ticket, change);
     }
 
-    private void assertTicketInStock() {
-        if (quantity <= 0) {
-            throw new TicketSoldOutException("Sold out");
+    private void assertTicketInStock(TicketType ticketType) {
+        if (quantityMap.get(ticketType) <= 0) {
+            throw new TicketSoldOutException("Sold out: ticketType=" + ticketType);
         }
     }
 
@@ -192,8 +193,8 @@ public class TicketBooth {
         }
     }
 
-    private void reduceQuantity() {
-        --quantity;
+    private void reduceQuantity(TicketType ticketType) {
+        quantityMap.put(ticketType, quantityMap.get(ticketType) - 1);
     }
 
     private void addSalesProceeds(int price) {
@@ -229,8 +230,13 @@ public class TicketBooth {
     // ===================================================================================
     //                                                                            Accessor
     //                                                                            ========
-    public int getQuantity() {
-        return quantity;
+    /**
+     * Get the remaining quantity of the specified ticket type.
+     * @param ticketType The type of ticket to get quantity. (NotNull)
+     * @return The remaining quantity in booth. (NotMinus)
+     */
+    public int getQuantity(TicketType ticketType) {
+        return quantityMap.get(ticketType);
     }
 
     public Integer getSalesProceeds() {

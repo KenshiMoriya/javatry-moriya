@@ -21,17 +21,14 @@ import java.util.function.Supplier;
 // TODO moriya authorの追加を。せっかくのご自身の作品なので (他のクラス見直しを) by jflute (2026/12/11)
 /**
  * @author jflute
+ * @author KenshiMoriya
  */
 public class Ticket {
 
-    // ===================================================================================
-    //                                                                          Definition
-    //                                                                          ==========
-    // TODO moriya コメントで具体的な値を書いてしまうと置き去りにされやすい by jflute (2026/12/11)
+    // TODO done moriya コメントで具体的な値を書いてしまうと置き去りにされやすい by jflute (2026/12/11)
     // 書くにしても、night is until e.g. of(18, 0) → 18:00 みたいに e.g. を使ってof(18)の説明をする感じなら。
-    // TODO moriya 修行++: 他のNightのチケットが増えたとして、そっちは「17時から」としたとして... by jflute (2026/12/11)
+    // TODO done moriya 修行++: 他のNightのチケットが増えたとして、そっちは「17時から」としたとして... by jflute (2026/12/11)
     // チケット種別追加時に、Ticketクラス(つまりロジック側)はいじらずに追加を済ませたい。
-    private static final LocalTime NIGHT_START_TIME = LocalTime.of(18, 0); // night is from 18:00
 
     // ===================================================================================
     //                                                                           Attribute
@@ -72,15 +69,11 @@ public class Ticket {
             throw new IllegalStateException("No remaining days on this ticket: ticketType=" + ticketType + ", displayedPrice=" + displayPrice);
         }
         LocalTime inParkTime = currentTimeProvider.get();
-        if (ticketType.isNightOnly() && isBeforeNight(inParkTime)) {
+        if (!ticketType.isAvailableAt(inParkTime)) {
             // done moriya 例外メッセージの中の空白や "=" 忘れを修正しましょう by jflute (2026/11/27)
-            throw new IllegalStateException("This ticket can be used only at night: ticketType=" + ticketType + ", inParkTime=" + inParkTime);
+            throw new IllegalStateException("This ticket cannot be used at this time: ticketType=" + ticketType + ", inParkTime=" + inParkTime);
         }
         --remainingDays;
-    }
-
-    private boolean isBeforeNight(LocalTime time) {
-        return time.isBefore(NIGHT_START_TIME);
     }
 
     // ===================================================================================

@@ -1,5 +1,7 @@
 package org.docksidestage.bizfw.basic.buyticket;
 
+import java.time.LocalTime;
+
 // #1on1: enumとは？何が識別子？ (2026/11/27)
 // $いま4つ存在しているというところ...
 // まず定数名がユニーク、なのでTWO_DAYと書けば絶対TWO_DAY。
@@ -26,23 +28,38 @@ public static class TradTicketType {
 //
 // 「インスタンス限定クラス」なイメージ。
 /**
- * The type of ticket sold at the booth, which determines the price and the days to enter park.
+ * The type of ticket sold at the booth, which determines the price, the days, the initial quantity and the available time to enter park.
  * @author KenshiMoriya
  */
 public enum TicketType {
-    ONE_DAY(7400, 1, false),
-    TWO_DAY(13200, 2, false),
-    FOUR_DAY(22400, 4, false),
-    NIGHT_ONLY_TWO_DAY(7400, 2, true);
+    ONE_DAY(7400, 1, 10),
+    TWO_DAY(13200, 2, 8),
+    FOUR_DAY(22400, 4, 5),
+    NIGHT_ONLY_TWO_DAY(7400, 2, 3, LocalTime.of(18, 0));
 
     private final int price;
     private final int days;
-    private final boolean nightOnly;
+    private final int initialQuantity;
+    private final LocalTime availableStartTime; // ticket can be used from this time (NotNull)
 
-    TicketType(int price, int days, boolean nightOnly) {
+    TicketType(int price, int days, int initialQuantity) {
+        this(price, days, initialQuantity, LocalTime.MIN); // all day
+    }
+
+    TicketType(int price, int days, int initialQuantity, LocalTime availableStartTime) {
         this.price = price;
         this.days = days;
-        this.nightOnly = nightOnly;
+        this.initialQuantity = initialQuantity;
+        this.availableStartTime = availableStartTime;
+    }
+
+    /**
+     * Determine whether the ticket of this type can be used at the specified time.
+     * @param time The time to enter park. (NotNull)
+     * @return The determination, true means the ticket can be used.
+     */
+    public boolean isAvailableAt(LocalTime time) {
+        return !time.isBefore(availableStartTime);
     }
 
     /**
@@ -62,10 +79,10 @@ public enum TicketType {
     }
 
     /**
-     * Determine whether the ticket is night-only.
-     * @return The determination, true means the ticket is night-only.
+     * Get the quantity of this ticket type that the booth has at first.
+     * @return The initial quantity in booth. (NotMinus)
      */
-    public boolean isNightOnly() {
-        return nightOnly;
+    public int getInitialQuantity() {
+        return initialQuantity;
     }
 }
