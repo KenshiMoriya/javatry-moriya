@@ -53,6 +53,7 @@ public enum TicketType {
         this.availableStartTime = availableStartTime;
     }
 
+    // #1on1: いいね、enumを使いこなしてる、オブジェクト感ある (2026/12/25)
     /**
      * Determine whether the ticket of this type can be used at the specified time.
      * @param time The time to enter park. (NotNull)

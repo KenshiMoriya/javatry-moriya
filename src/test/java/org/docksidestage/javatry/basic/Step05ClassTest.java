@@ -202,6 +202,7 @@ public class Step05ClassTest extends PlainTestCase {
      * Now you cannot get ticket if you buy one-day passport, so return Ticket class and do in-park. <br>
      * (OneDayPassportを買ってもチケットをもらえませんでした。戻り値でTicketクラスを戻すようにしてインしましょう)
      */
+    @SuppressWarnings("deprecation") // javatryとして便宜上の警告消し (実務では真似しない)
     public void test_class_moreFix_return_ticket() {
         // uncomment out after modifying the method
         TicketBooth booth = new TicketBooth();
@@ -239,6 +240,7 @@ public class Step05ClassTest extends PlainTestCase {
      * Now you can use only one in spite of two-day passport, so fix Ticket to be able to handle plural days. <br>
      * (TwoDayPassportなのに一回しか利用できません。複数日数に対応できるようにTicketを修正しましょう)
      */
+    @SuppressWarnings("deprecation") // javatryとして便宜上の警告消し (実務では真似しない)
     public void test_class_moreFix_usePluralDays() {
         // your confirmation code here
         TicketBooth booth = new TicketBooth();
@@ -258,7 +260,7 @@ public class Step05ClassTest extends PlainTestCase {
     // Ticket は boolean alreadyIn で状態を評価
     // 複数状態を評価するために「あと何日使えるか」を示す remainingDaysを導入
 
-    // TODO jflute 次回ここから、TicketTypeのお話をする (2026/11/06)
+    // done jflute 次回ここから、TicketTypeのお話をする (2026/11/06)
     /**
      * Accurately determine whether type of bought ticket is two-day passport or not by if-statement. (fix Ticket classes if needed) <br>
      * (買ったチケットの種別がTwoDayPassportなのかどうかをif文で正確に判定してみましょう。(必要ならTicketクラスたちを修正))
@@ -370,7 +372,7 @@ public class Step05ClassTest extends PlainTestCase {
         // your confirmation code here
     }
 
-    // TODO jflute 次回がんばってもらうところ (2026/12/11)
+    // done jflute 次回がんばってもらうところ (2026/12/11)
     // ===================================================================================
     //                                                                         Devil Stage
     //                                                                         ===========
@@ -382,5 +384,6 @@ public class Step05ClassTest extends PlainTestCase {
      */
     public void test_class_moreFix_zonedQuantity() {
         // your confirmation code here
+        // TODO jflute 次回テストコードも見る (2026/12/25)
     }
 }

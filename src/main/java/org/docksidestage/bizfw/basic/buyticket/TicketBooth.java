@@ -20,8 +20,9 @@ import java.util.function.Supplier;
 import java.util.EnumMap;
 import java.util.Map;
 
-// TODO done moriya [読み物課題] プログラマーに求められるデザイン脳 by jflute (2026/12/11)
+// done moriya [読み物課題] プログラマーに求められるデザイン脳 by jflute (2026/12/11)
 // https://jflute.hatenadiary.jp/entry/20170623/desigraming
+// すべては相対的。
 
 // done moriya ↑unusedなimport文を削除 by jflute (2026/10/23)
 // #1on1: IDEのあれこれ設定 (2026/10/23)
@@ -57,7 +58,7 @@ public class TicketBooth {
     // ===================================================================================
     //                                                                           Attribute
     //                                                                           =========
-    // TODO done moriya finalのSupplierを上に、Ticketでもそうなってるし by jflute (2026/12/11)
+    // done moriya finalのSupplierを上に、Ticketでもそうなってるし by jflute (2026/12/11)
     private final Supplier<LocalTime> currentTimeProvider; // source of current time (NotNull)
     private final Map<TicketType, Integer> quantityMap = new EnumMap<>(TicketType.class); // remaining quantity per ticket type (NotNull)
     private Integer salesProceeds; // null allowed: until first purchase

@@ -182,6 +182,12 @@ public class Step06ObjectOrientedTest extends PlainTestCase {
     }
 
     private void doShowTicketBooth(TicketBooth booth) {
+        // #1on1: 在庫共有時代は、getQuantity()でトータルニュアンス、いま在庫分けてoneDayの在庫を表示 (2026/12/25)
+        // っていうこと自体に思いを馳せる必要はあるかも。
+        // $思いを馳せてなかった
+        // 正直Good。
+        // getTotalQuantity() なのか getQuantity(TicketType.ONE_DAY) なのか。
+        // その選択はできると良い。
         log("Ticket Booth: quantity={}, salesProceeds={}", booth.getQuantity(TicketType.ONE_DAY), booth.getSalesProceeds());
     }
 

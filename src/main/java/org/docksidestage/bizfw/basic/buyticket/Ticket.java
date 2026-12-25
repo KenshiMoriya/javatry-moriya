@@ -16,18 +16,19 @@
 package org.docksidestage.bizfw.basic.buyticket;
 
 import java.time.LocalTime;
+import java.util.Date;
 import java.util.function.Supplier;
 
-// TODO moriya authorの追加を。せっかくのご自身の作品なので (他のクラス見直しを) by jflute (2026/12/11)
+// done moriya authorの追加を。せっかくのご自身の作品なので (他のクラス見直しを) by jflute (2026/12/11)
 /**
  * @author jflute
  * @author KenshiMoriya
  */
 public class Ticket {
 
-    // TODO done moriya コメントで具体的な値を書いてしまうと置き去りにされやすい by jflute (2026/12/11)
+    // done moriya コメントで具体的な値を書いてしまうと置き去りにされやすい by jflute (2026/12/11)
     // 書くにしても、night is until e.g. of(18, 0) → 18:00 みたいに e.g. を使ってof(18)の説明をする感じなら。
-    // TODO done moriya 修行++: 他のNightのチケットが増えたとして、そっちは「17時から」としたとして... by jflute (2026/12/11)
+    // done moriya 修行++: 他のNightのチケットが増えたとして、そっちは「17時から」としたとして... by jflute (2026/12/11)
     // チケット種別追加時に、Ticketクラス(つまりロジック側)はいじらずに追加を済ませたい。
 
     // ===================================================================================
@@ -102,12 +103,29 @@ public class Ticket {
     // #1on1: いいね、互換性のために残している良い。 (2026/11/06)
     // 実際の現場だと、修正仕切っちゃうか、互換性のために残すか、選択肢はあるけど。
     // deprecated運用の紹介。
+    // #1on1: リファクタリングチケットの話 (2026/12/25)
+    // 現場だと、一気に直しちゃうか？
+    // $プルリクは細かい方が良いと思うので...同じプルリクは避けるかな...
+    // $別イシューにする感じ。
+    // その別イシューいつやる？
+    // $別のタスクが忙しければ後回しになっちゃうかも!?
+    // リファクタリングチケット、何年も取り残される問題。
+    // $イシューと登録したタイミングから短い期間でやりたいところ...
+    // 選択肢:
+    //  A. 直後にやるルール (ただなかなか成立しない!?)
+    //  B. 週1でリファクタリングタイムのルール (成立するとこ、しないとこ)
+    //  C. 別イシュー諦めてその場でやるルール (プルリク一緒でもOK, コミットだけ分ける)
+    // 他業種でのお話。
+    // セキュリティの話と通じる。
     /**
      * @return The determination, true means this ticket is used up.
      * @deprecated Use isUsedUp() instead, because this name is ambiguous for plural-day tickets.
      */
     @Deprecated
     public boolean isAlreadyIn() {
+        // #1on1: 言語の互換性のお話、Javaのdeprecated運用 (2026/12/25)
+        // e.g. int hours = new Date().getHours();
+        
         // #1on1: 実装見ると、1日でも入るとtrueになる仕様 (2026/11/06)
         // それで良かった？
         // 呼び出し側が「使い切ってるかどうか？」のつもりで呼び出してたらデグレになる。
